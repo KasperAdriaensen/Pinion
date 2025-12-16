@@ -28,7 +28,7 @@ namespace Pinion.Compiler.Internal
 			{"-", new OperatorInfoMinusSign()},
 			{"*", new OperatorInfo("Multiply", 3, OperatorAssociativity.Left, 2)},
 			{"/", new OperatorInfo("Divide", 3, OperatorAssociativity.Left, 2)},
-			{"%", new OperatorInfo("Modulo", 3, OperatorAssociativity.Left, 2)},
+			{"%", new OperatorInfo("Remainder", 3, OperatorAssociativity.Left, 2)},
 			{"!", new OperatorInfo("Not", 2, OperatorAssociativity.Right, 1)},
 
 			{"<=", new OperatorInfo("LessThanOrEqual", 6, OperatorAssociativity.Left, 2)},
