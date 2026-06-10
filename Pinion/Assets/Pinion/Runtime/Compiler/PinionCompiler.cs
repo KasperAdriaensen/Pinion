@@ -193,7 +193,7 @@ namespace Pinion.Compiler
 					if (LineNumberUpdate(line, out line))
 					{
 #if UNITY_EDITOR && PINION_COMPILE_DEBUG
-						Debug.LogFormat($"[PinionCompiler] ENTERED LINE {currentLineNumber} -------------------------------------------------");
+						Debug.LogFormat($"[PinionCompiler] ENTERED LINE {currentLineNumber} ------------------------------------------------");
 #endif
 						continue;
 					}

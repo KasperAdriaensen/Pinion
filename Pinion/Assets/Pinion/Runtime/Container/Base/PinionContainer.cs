@@ -10,7 +10,7 @@ namespace Pinion
 	public class PinionContainer
 	{
 		#region Fields & Properties
-		// We don't define a "ran to completion" flag because what that  means exactly could depend a lot
+		// We don't define a "ran to completion" flag because what that means exactly could depend a lot
 		// on the exact implementation. Better to implement it there, as needed and as fits the purpose.
 		public enum InternalState
 		{

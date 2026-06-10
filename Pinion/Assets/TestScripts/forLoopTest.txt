@@ -1,0 +1,57 @@
+
+#INIT
+//declare(string[], $test, {"0","1","2"})
+declare(string[], $checkpoint, 13)
+//for (declare(int, $i, 0); $i < GetLength($checkpoint); $i++)
+//$checkpoint[$i] = "checkpoint" + ToString($i + 1)
+//Log("checkpoint" + ToString($i + 1))
+//endfor
+
+#END_INIT
+
+#MAIN
+//Log("checkpoint array length: " + ToString(GetLength($checkpoint)))
+$checkpoint[0] = "checkpoint1"
+$checkpoint[1] = "checkpoint2"
+$checkpoint[2] = "checkpoint3"
+//set($checkpoint[3], "checkpoint4")
+$checkpoint[3] = "checkpoint4"
+$checkpoint[4] = "checkpoint5"
+$checkpoint[5] = "checkpoint6"
+//$checkpoint[6] = "checkpoint7"
+$checkpoint[7] = "checkpoint8"
+$checkpoint[8] = "checkpoint9"
+$checkpoint[9] = "checkpoint10"
+$checkpoint[10] = "checkpoint11"
+$checkpoint[11] = "checkpoint12"
+$checkpoint[12] = "checkpoint13"
+//Log("checkpoint array length: " + ToString(GetLength($checkpoint)))
+//declare(string, $cat)
+//$cat = "meow"
+//Log($test[0])
+//Log($test[1])
+//Log($test[2])
+
+
+for (declare(int, $j, 0); $j < GetLength($checkpoint); $j++)
+
+Log($checkpoint[$j])
+endfor	
+
+//Log("Manual array check: ")
+//Log($checkpoint[0])
+//Log($checkpoint[1])
+//Log($checkpoint[2])
+//Log($checkpoint[3])
+//Log($checkpoint[4])
+//Log($checkpoint[5])
+//Log($checkpoint[6])
+//Log($checkpoint[7])
+//Log($checkpoint[8])
+//Log($checkpoint[9])
+//Log($checkpoint[10])
+//Log($checkpoint[11])
+//Log($checkpoint[12])
+
+
+#END_MAIN

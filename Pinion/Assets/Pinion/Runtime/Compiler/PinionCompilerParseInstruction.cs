@@ -128,7 +128,7 @@ namespace Pinion.Compiler
 				// Custom compilation logic before the instruction proper. In most cases this will not be used.
 				matchedInstruction.RunCustomCompileHandlers(APICustomCompileRequiredAttribute.HandlerTypes.BeforeInstruction, providedArguments, output, AddCompileError);
 
-				// Adding instruction code he actual final instruction code list!
+				// Adding instruction code the actual final instruction code list!
 				output.Add(matchedInstruction.instructionCode);
 
 				// Custom compilation logic after the instruction proper. In most cases this will not be used.

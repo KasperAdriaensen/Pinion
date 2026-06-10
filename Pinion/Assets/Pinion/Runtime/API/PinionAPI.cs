@@ -252,7 +252,7 @@ namespace Pinion
 					signature += ",";
 			}
 
-			Debug.Log($"Calling: {instructionData.instructionString}({signature}).");
+			Debug.Log($"Calling: {instructionData.instructionString}({signature})."); 
 #endif
 
 			if (instructionData.RequiresContainer)
@@ -417,8 +417,6 @@ namespace Pinion
 				}
 			}
 		}
-
-
 
 		public static void GetMatchingInstructions(string instructionString, IList<InstructionData> matchStorage, bool allowInternal = false)
 		{

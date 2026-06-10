@@ -1,11 +1,14 @@
 namespace Pinion
 {
-	using System.Collections.Generic;
 	using Pinion.Compiler.Internal;
 	using Pinion.Documentation;
 	using Pinion.Documentation.Internal;
+    using Pinion.Internal;
+    using System.Collections;
+    using System.Collections.Generic;
+    using UnityEngine;
 
-	[APISource]
+    [APISource]
 	[DocSourceDisplayName("Variable assignment")]
 	public class PinionAPIVariableAssignment
 	{
@@ -27,7 +30,24 @@ namespace Pinion
 				return;
 			}
 
-			instructionCodes.Add(targetVariable.variablePointer.GetIndexInRegister());
+			ushort readIndex = 0;
+            if (targetVariable.variablePointer.IsArray)
+			{
+                // Look for the last instruction code that indicates read int
+                // This one should be the index of the array where we should be writing to.
+                ushort instructionCode = PinionAPI.GetInternalInstructionByID(PinionAPIInternalIDs.ReadInt).instructionCode;
+				for (int index = instructionCodes.Count -1; index >= 0; index--)
+				{
+                    if (instructionCodes[index] == instructionCode)
+					{
+                        readIndex = instructionCodes[index + 1];
+						break;	
+                    }
+                }
+			}
+            // add the location of the array and the location of the index of the array (if it is not an array that will be 0) to the instruction code
+            instructionCodes.Add((ushort)(targetVariable.variablePointer.GetIndexInRegister()));
+			instructionCodes.Add(readIndex);
 		}
 		#endregion
 
@@ -38,7 +58,8 @@ namespace Pinion
 		[DocMethodOperatorReplace("=")]
 		public static void AssignVariable(PinionContainer container, int variable, int newValue)
 		{
-			container.IntRegister.WriteValue(container.AdvanceToNextInstruction(), newValue);
+			// write value at the location of the variable + the index of the array (if it is not an array that will be 0)
+			container.IntRegister.WriteValue((ushort)(container.AdvanceToNextInstruction() + container.IntRegister.ReadValue(container.AdvanceToNextInstruction())), newValue);
 		}
 
 		/// Assigns $2 to variable $1.
@@ -47,7 +68,8 @@ namespace Pinion
 		[DocMethodOperatorReplace("=")]
 		public static void AssignVariable(PinionContainer container, float variable, float newValue)
 		{
-			container.FloatRegister.WriteValue(container.AdvanceToNextInstruction(), newValue);
+            // write value at the location of the variable + the index of the array (if it is not an array that will be 0)
+            container.FloatRegister.WriteValue((ushort)(container.AdvanceToNextInstruction() + container.IntRegister.ReadValue(container.AdvanceToNextInstruction())), newValue);
 		}
 
 		/// Assigns $2 to variable $1.
@@ -56,7 +78,8 @@ namespace Pinion
 		[DocMethodOperatorReplace("=")]
 		public static void AssignVariable(PinionContainer container, string variable, string newValue)
 		{
-			container.StringRegister.WriteValue(container.AdvanceToNextInstruction(), newValue);
+            // write value at the location of the variable + the index of the array (if it is not an array that will be 0)
+            container.StringRegister.WriteValue((ushort)(container.AdvanceToNextInstruction() + container.IntRegister.ReadValue(container.AdvanceToNextInstruction())), newValue);
 		}
 
 		/// Assigns $2 to variable $1.
@@ -65,7 +88,8 @@ namespace Pinion
 		[DocMethodOperatorReplace("=")]
 		public static void AssignVariable(PinionContainer container, bool variable, bool newValue)
 		{
-			container.BoolRegister.WriteValue(container.AdvanceToNextInstruction(), newValue);
+            // write value at the location of the variable + the index of the array (if it is not an array that will be 0)
+            container.BoolRegister.WriteValue((ushort)(container.AdvanceToNextInstruction() + container.IntRegister.ReadValue(container.AdvanceToNextInstruction())), newValue);
 		}
 		#endregion
 
