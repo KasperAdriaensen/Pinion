@@ -107,5 +107,11 @@ namespace Pinion.ExtendedContainers
 		{
 			return HasStateFlag(InternalState.Initialized) && !HasStateFlag(InternalState.Executing);
 		}
+
+		protected override void OnStop()
+		{
+			base.OnStop();
+			UnityEventCaller.UnbindUpdate(SleepContinueHandler);
+		}
 	}
 }
