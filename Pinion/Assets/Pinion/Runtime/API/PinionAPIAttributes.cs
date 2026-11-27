@@ -1,23 +1,41 @@
-﻿using System.Collections;
+﻿using System;
 using System.Collections.Generic;
-using UnityEngine;
 
 namespace Pinion
 {
-	[System.Flags]
+	[Flags]
 	public enum APIMethodFlags
 	{
 		None = 0,
 		Internal = 1
 	}
 
-	[System.AttributeUsage(System.AttributeTargets.Class, Inherited = false, AllowMultiple = false)]
-	public sealed class APISourceAttribute : System.Attribute
+	[AttributeUsage(AttributeTargets.Class, Inherited = false, AllowMultiple = false)]
+	public sealed class APISourceAttribute : Attribute
 	{
 	}
 
-	[System.AttributeUsage(System.AttributeTargets.Method, Inherited = false, AllowMultiple = false)]
-	public class APIMethodAttribute : System.Attribute
+	// Use alongside [APISource]. An API source marked with APISourceReplaceAttribute replaces the listed API sources: those are excluded from compilation, init and reset.
+	// Replacements cascade: if C replaces B and B replaces A, only C remains. Circular references throw an error.
+	[AttributeUsage(AttributeTargets.Class, Inherited = false, AllowMultiple = false)]
+	public sealed class APISourceReplaceAttribute : Attribute
+	{
+		private readonly Type[] replacedSources;
+
+		public APISourceReplaceAttribute(params Type[] replacedSources)
+		{
+			this.replacedSources = replacedSources ?? new Type[0];
+		}
+
+		public IReadOnlyList<Type> ReplacedSources
+		{
+			get { return replacedSources; }
+		}
+	}
+
+
+	[AttributeUsage(AttributeTargets.Method, Inherited = false, AllowMultiple = false)]
+	public class APIMethodAttribute : Attribute
 	{
 		public APIMethodFlags MethodFlags { get; set; }
 
@@ -29,8 +47,8 @@ namespace Pinion
 		}
 	}
 
-	[System.AttributeUsage(System.AttributeTargets.Method, Inherited = false, AllowMultiple = false)]
-	public sealed class APIInternalMethodIdentifierAttribute : System.Attribute
+	[AttributeUsage(AttributeTargets.Method, Inherited = false, AllowMultiple = false)]
+	public sealed class APIInternalMethodIdentifierAttribute : Attribute
 	{
 		private readonly string identifier;
 
@@ -45,8 +63,8 @@ namespace Pinion
 		}
 	}
 
-	[System.AttributeUsage(System.AttributeTargets.Method, Inherited = false, AllowMultiple = true)]
-	public sealed class APICustomCompileRequiredAttribute : System.Attribute
+	[AttributeUsage(AttributeTargets.Method, Inherited = false, AllowMultiple = true)]
+	public sealed class APICustomCompileRequiredAttribute : Attribute
 	{
 		public enum HandlerTypes
 		{
@@ -76,8 +94,8 @@ namespace Pinion
 		}
 	}
 
-	[System.AttributeUsage(System.AttributeTargets.Method, Inherited = false, AllowMultiple = false)]
-	public sealed class APICustomCompileIdentifierAttribute : System.Attribute
+	[AttributeUsage(AttributeTargets.Method, Inherited = false, AllowMultiple = false)]
+	public sealed class APICustomCompileIdentifierAttribute : Attribute
 	{
 		public APICustomCompileIdentifierAttribute()
 		{
@@ -85,13 +103,13 @@ namespace Pinion
 	}
 
 
-	[System.AttributeUsage(System.AttributeTargets.Method, Inherited = false, AllowMultiple = false)]
-	public class APIResetAttribute : System.Attribute
+	[AttributeUsage(AttributeTargets.Method, Inherited = false, AllowMultiple = false)]
+	public class APIResetAttribute : Attribute
 	{
 	}
 
-	[System.AttributeUsage(System.AttributeTargets.Method, Inherited = false, AllowMultiple = false)]
-	public class APIInitAttribute : System.Attribute
+	[AttributeUsage(AttributeTargets.Method, Inherited = false, AllowMultiple = false)]
+	public class APIInitAttribute : Attribute
 	{
 	}
 }

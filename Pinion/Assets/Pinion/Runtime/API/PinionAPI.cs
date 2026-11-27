@@ -91,7 +91,7 @@ namespace Pinion
 
 			if (extraAPISources != null)
 			{
-				allAPIMethods = GetAPIMethodsFromSources(GetDiscoverableAPISources().Union(extraAPISources));
+				allAPIMethods = GetAPIMethodsFromSources(FilterOutOverrides(GetAllAPISources().Union(extraAPISources)));
 			}
 			else
 			{
@@ -327,6 +327,86 @@ namespace Pinion
 		}
 
 		private static IEnumerable<Type> GetDiscoverableAPISources()
+		{
+			return FilterOutOverrides(GetAllAPISources());
+		}
+
+		// Removes every source that is replaced by another source in the collection through [APISourceReplace].
+		// Order-independent: a source is removed if *any* source in the collection replaces it, even if that replacer is itself replaced.
+		// This resolves cascading replacements (C replaces B replaces A -> only C remains).
+		// Throws if a source would be replaced by more than one remaining source, or if replacements form a cycle.
+		private static IEnumerable<Type> FilterOutOverrides(IEnumerable<Type> sources)
+		{
+			List<Type> allSources = sources.Distinct().ToList();
+			HashSet<Type> sourceSet = new HashSet<Type>(allSources);
+			Dictionary<Type, List<Type>> replacersByTarget = new Dictionary<Type, List<Type>>();
+
+			foreach (Type source in allSources)
+			{
+				APISourceReplaceAttribute replaceAttribute = source.GetCustomAttribute(typeof(APISourceReplaceAttribute), false) as APISourceReplaceAttribute;
+
+				if (replaceAttribute == null)
+					continue;
+
+				foreach (Type target in replaceAttribute.ReplacedSources)
+				{
+					// Replacing something that isn't a discovered API source is a no-op.
+					if (target == null || !sourceSet.Contains(target))
+						continue;
+
+					if (!replacersByTarget.TryGetValue(target, out List<Type> replacers))
+					{
+						replacers = new List<Type>();
+						replacersByTarget.Add(target, replacers);
+					}
+
+					replacers.Add(source);
+				}
+			}
+
+			List<Type> remainingSources = allSources.Where(source => !replacersByTarget.ContainsKey(source)).ToList();
+
+			foreach (KeyValuePair<Type, List<Type>> pair in replacersByTarget)
+			{
+				// A replacement chain must end in exactly one remaining source.
+				// Zero means a cycle (every replacer is itself replaced), more than one means conflicting replacements.
+				List<Type> remainingReplacers = new List<Type>();
+				CollectRemainingReplacers(pair.Key, replacersByTarget, new HashSet<Type>(), remainingReplacers);
+
+				if (remainingReplacers.Count == 0)
+				{
+					throw new InvalidOperationException($"API source {pair.Key.FullName} is part of an [APISourceReplace] cycle. No replacement remains.");
+				}
+
+				if (remainingReplacers.Count > 1)
+				{
+					throw new InvalidOperationException($"API source {pair.Key.FullName} is replaced by multiple API sources: {string.Join(", ", remainingReplacers.Select(type => type.FullName))}. Only one replacement may remain.");
+				}
+			}
+
+			return remainingSources;
+		}
+
+
+		private static void CollectRemainingReplacers(Type target, Dictionary<Type, List<Type>> replacersByTarget, HashSet<Type> visited, List<Type> remainingReplacers)
+		{
+			if (!visited.Add(target))
+				return;
+
+			foreach (Type replacer in replacersByTarget[target])
+			{
+				if (replacersByTarget.ContainsKey(replacer))
+				{
+					CollectRemainingReplacers(replacer, replacersByTarget, visited, remainingReplacers);
+				}
+				else if (!remainingReplacers.Contains(replacer))
+				{
+					remainingReplacers.Add(replacer);
+				}
+			}
+		}
+
+		private static IEnumerable<Type> GetAllAPISources()
 		{
 			foreach (Assembly assembly in AppDomain.CurrentDomain.GetAssemblies())
 			{
