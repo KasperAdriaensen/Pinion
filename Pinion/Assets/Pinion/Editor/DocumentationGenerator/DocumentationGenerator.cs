@@ -185,11 +185,11 @@ namespace Pinion.Documentation
 				foreach ((APIMethodAttribute, MethodInfo) methodInSource in allMethodsInAPISource)
 				{
 					APIMethodAttribute methodAttribute = methodInSource.Item1;
-					MethodInfo methodInfo = methodInSource.Item2;
+					MethodInfo apiMethodInfo = methodInSource.Item2;
 
-					string instructionName = methodInfo.Name;
+					string instructionName = apiMethodInfo.Name;
 
-					DocMethodOperatorReplaceAttribute operatorReplace = methodInfo.GetCustomAttribute<DocMethodOperatorReplaceAttribute>();
+					DocMethodOperatorReplaceAttribute operatorReplace = apiMethodInfo.GetCustomAttribute<DocMethodOperatorReplaceAttribute>();
 					bool treatAsOperator = false;
 
 					if (operatorReplace != null)
@@ -207,16 +207,16 @@ namespace Pinion.Documentation
 					}
 
 					if (treatAsOperator)
-						AppendOperator(stringBuilder, instructionName, methodInfo);
+						AppendOperator(stringBuilder, instructionName, apiMethodInfo);
 					else
-						AppendInstruction(stringBuilder, instructionName, methodInfo);
+						AppendInstruction(stringBuilder, instructionName, apiMethodInfo);
 
-					Type returnType = methodInfo.ReturnType;
+					Type returnType = apiMethodInfo.ReturnType;
 
 					if (returnType != typeof(void))
 					{
 						stringBuilder.Append(" returns ");
-						stringBuilder.Append(FormatTypeName(PinionTypes.GetPinionNameFromType(methodInfo.ReturnType)));
+						stringBuilder.Append(FormatTypeName(PinionTypes.GetPinionNameFromType(apiMethodInfo.ReturnType)));
 					}
 
 					stringBuilder.Append("  "); // Markdown line break
@@ -224,7 +224,7 @@ namespace Pinion.Documentation
 
 					if (!string.IsNullOrEmpty(sourceFileText))
 					{
-						string documentation = ReadInFileDocumentation(sourceFileText, methodInfo);
+						string documentation = ReadInFileDocumentation(sourceFileText, apiMethodInfo);
 
 						if (!string.IsNullOrEmpty(documentation))
 						{
@@ -233,6 +233,43 @@ namespace Pinion.Documentation
 					}
 
 					stringBuilder.AppendLine();
+
+					DocMethodExtraDocumentationRequired extraDocumentationFinder = apiMethodInfo.GetCustomAttribute<DocMethodExtraDocumentationRequired>();
+
+					if (extraDocumentationFinder != null)
+					{
+						string generatorMethodName = extraDocumentationFinder.DocumentationGeneratorMethodName;
+
+						Type declaringType = apiMethodInfo.DeclaringType;
+
+						IEnumerable<MethodInfo> generatorCandidates =
+							declaringType.GetMethods(BindingFlags.DeclaredOnly | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic).
+							Where(m => m.Name == generatorMethodName).
+							Where(m => Attribute.IsDefined(m, typeof(DocMethodExtraDocumentationGenerator))).
+							Where(m => m.ReturnType == typeof(string) && m.GetParameters().Count() == 1 && m.GetParameters().First().ParameterType == typeof(MethodInfo));
+
+						if (generatorCandidates.Count() == 0)
+						{
+							Debug.LogWarning($"Failed to find a matching extra documentation generator method named '{generatorMethodName}' for API method {source.Name}.{apiMethodInfo.Name}. " +
+							$"The generator method must be marked with [{nameof(DocMethodExtraDocumentationGenerator)}], match the provided name, return a string and take MethodInfo as its only parameter. " +
+							"Consider using nameof(GeneratorMethod) to reference it.");
+						}
+						else if (generatorCandidates.Count() > 1)
+						{
+							Debug.LogWarning($"Found multiple matching extra documentation generator methods named '{generatorMethodName}' for API method {source.Name}.{apiMethodInfo.Name}. Using first.");
+						}
+
+						MethodInfo generator = generatorCandidates.FirstOrDefault();
+
+						if (generator != null)
+						{
+							// Reflection search above only finds static methods with 1 MethodInfo parameters and string as return type. 
+							// We should be able to safely invoke this as a static method.
+							string extraDoc = generator.Invoke(null, new object[] { apiMethodInfo }) as string;
+							stringBuilder.Append(extraDoc);
+							stringBuilder.AppendLine();
+						}
+					}
 				}
 
 				stringBuilder.AppendLine();

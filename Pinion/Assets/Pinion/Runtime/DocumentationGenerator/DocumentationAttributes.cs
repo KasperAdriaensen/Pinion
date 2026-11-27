@@ -1,11 +1,13 @@
-﻿using System.Collections;
+﻿using System;
+using System.Collections;
 using System.Collections.Generic;
+using System.Text;
 using UnityEngine;
 
 namespace Pinion.Documentation
 {
-	[System.AttributeUsage(System.AttributeTargets.Class, Inherited = false, AllowMultiple = false)]
-	public class DocSourceDisplayNameAttribute : System.Attribute
+	[AttributeUsage(AttributeTargets.Class, Inherited = false, AllowMultiple = false)]
+	public class DocSourceDisplayNameAttribute : Attribute
 	{
 		readonly string displayName;
 
@@ -20,10 +22,35 @@ namespace Pinion.Documentation
 		}
 	}
 
-	[System.AttributeUsage(System.AttributeTargets.Method, Inherited = false, AllowMultiple = false)]
-	public class DocMethodHideAttribute : System.Attribute
+	[AttributeUsage(AttributeTargets.Method, Inherited = false, AllowMultiple = false)]
+	public class DocMethodHideAttribute : Attribute
 	{
 		public DocMethodHideAttribute()
+		{
+
+		}
+	}
+
+	[AttributeUsage(AttributeTargets.Method, Inherited = false, AllowMultiple = false)]
+	public class DocMethodExtraDocumentationRequired : Attribute
+	{
+		readonly string documentationGeneratorMethodName;
+
+		public DocMethodExtraDocumentationRequired(string documentationGeneratorMethodName)
+		{
+			this.documentationGeneratorMethodName = documentationGeneratorMethodName;
+		}
+
+		public string DocumentationGeneratorMethodName
+		{
+			get { return documentationGeneratorMethodName; }
+		}
+	}
+
+	[AttributeUsage(AttributeTargets.Method, Inherited = false, AllowMultiple = false)]
+	public class DocMethodExtraDocumentationGenerator : Attribute
+	{
+		public DocMethodExtraDocumentationGenerator()
 		{
 
 		}
@@ -32,8 +59,8 @@ namespace Pinion.Documentation
 
 namespace Pinion.Documentation.Internal
 {
-	[System.AttributeUsage(System.AttributeTargets.Method, Inherited = false, AllowMultiple = false)]
-	public class DocMethodOperatorReplaceAttribute : System.Attribute
+	[AttributeUsage(AttributeTargets.Method, Inherited = false, AllowMultiple = false)]
+	public class DocMethodOperatorReplaceAttribute : Attribute
 	{
 		readonly string operatorString;
 
